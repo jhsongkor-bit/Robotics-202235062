@@ -10,7 +10,10 @@ Robotics 수업에서 진행한 실습과 과제를 정리하는 Repository입�
 
 ```text
 .
-├── test.py
+├── 261114
+├── 261115
+├── 261121
+├── 261122
 └── README.md
 ```
 
@@ -18,5 +21,5 @@ Robotics 수업에서 진행한 실습과 과제를 정리하는 Repository입�
 
 | 파일 및 폴더 | 설명 |
 |---|---|
-| `test.py` | 테스트 Hello world! 출력 파일 |
+| `26xxxx` | 실습 폴더 |
 | `README.md` | 저장소 소개 |
