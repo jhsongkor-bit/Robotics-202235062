@@ -6,6 +6,10 @@
 
 Robotics 수업에서 진행한 실습과 과제를 정리하는 Repository입니다.
 
+## 261115 실습 관련
+
+보드의 buzzer 소리 조절을 위해 esp32_code 폴더의 buzzer_test.py를 실습 이후로 일부 수정하였습니다. 
+
 ## 저장소 구조 설명
 
 ```text
