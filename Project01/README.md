@@ -92,7 +92,9 @@ arduino-cli compile --fqbn esp32:esp32:esp32 \
 
 
 ## 시연 영상
-[시연 영상](./video/demo.mp4)
+[시연 영상 보기(view raw로 다운로드)](./video/demo.mp4)
+
+<br>
 
 ## 코드 구현 (Implementation)
 
