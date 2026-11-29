@@ -86,10 +86,13 @@ arduino-cli compile --fqbn esp32:esp32:esp32 \
 
 ### 알고리즘 LaTeX
 
-![알고리즘 이미지](./image/algorithm.jpg)
+![알고리즘 이미지](./image/algorithm.png)
 
 <br>
 
+
+## 시연 영상
+[시연 영상](./video/demo.mp4)
 
 ## 코드 구현 (Implementation)
 
@@ -101,7 +104,7 @@ arduino-cli compile --fqbn esp32:esp32:esp32 \
 - `distances[360]` : 0~359°의 각도별 거리 데이터를 저장하는 배열(Array)
 - 동일 각도에서 중복 측정된 거리 데이터 중 최솟값 저장
 
-### 2. 장애물 감지 (Obstacle Detection)
+### 2. 장애물 감지
 
 - `nearestDistance()` : 지정된 중심 각도를 기준으로 ±25° 범위 내 유효한 거리의 최솟값 반환
 - `FRONT_ANGLE` : LiDAR의 정면 각도인 180° 설정
@@ -117,7 +120,7 @@ if (dF > DISTANCE_THRESHOLD) {
 ```
 이 부분에서 정면 기준 양옆 25도 범위의 최소 거리를 계산하고, 거리 임계값(320mm)을 초과하면 기존 진행 방향을 유지
 
-### 3. 장애물 회피 알고리즘 (Greedy Algorithm)
+### 3. 장애물 회피 알고리즘
 
 - `scanAngles[6]` : 이동 후보 각도를 우선순위에 따라 배열로 관리
   - `{-30, 30, -60, 60, -90, 90}`
@@ -143,7 +146,7 @@ for (int i = 0; i < 6; i++) {
 배열에 저장된 후보 각도를 순차적으로 탐색하여 상대 회전 각도를 실제 LiDAR 각도로 변환하고,
 후보 방향으로 주변의 최소 거리를 계산하여 만약 거리 임계값 조건 충족 시 선택된 방향으로 회전시키고 탐색을 종료합니다.
 
-### 4. IMU 기반 회전 제어 (Rotation Control)
+### 4. IMU 기반 회전 제어
 
 - `readGyroZ()` : I2C 통신을 통해 MPU6050의 Z축 각속도 데이터 수집
 - `gyroBias` : 초기 정지 상태에서 40회 측정한 각속도의 평균값을 이용한 Calibration
@@ -152,7 +155,7 @@ for (int i = 0; i < 6; i++) {
 - `fabsf(target - heading)` : 목표 각도와 현재 각도 간 오차 계산
 - `ANGLE_TOLERANCE`, `TURN_TIMEOUT` : 회전 허용 오차 3° 및 최대 회전 시간 3초 설정
 
-### 5. 모터 제어 (Motor Control)
+### 5. 모터 제어
 
 - `motorPins[8]` : 4개 DC 모터의 GPIO 핀을 배열로 관리
 - `motorDirection[4]` : 개별 모터의 회전 방향 보정
@@ -165,7 +168,7 @@ for (int i = 0; i < 6; i++) {
   - 우회전 : `setVelocity(TURN_SPEED, -TURN_SPEED)`
   - 정지 : `setVelocity(0, 0)`
 
-### 6. 주행 복구 (Recovery)
+### 6. 주행 복구
 
 - 모든 이동 후보 방향이 거리 조건을 만족하지 못할 경우 후진 수행
 - `millis()` : 경과 시간을 계산하여 후진 지속 시간 제어
@@ -177,7 +180,6 @@ for (int i = 0; i < 6; i++) {
 
 - `setup()` : UART, I2C, PWM 초기화 및 자이로 센서 영점 보정
 - `loop()` : 센서 데이터 수집, 장애물 판단, 회전 방향 선택 및 주행 제어 반복
-- 함수 단위의 모듈화(Modularization)를 통해 센서 데이터 처리, 장애물 회피 알고리즘, 모터 제어 로직 분리
 
 <br>
 

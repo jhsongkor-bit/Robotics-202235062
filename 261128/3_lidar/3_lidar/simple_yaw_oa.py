@@ -5,6 +5,7 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import String
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from tf_transformations import euler_from_quaternion
 
 
@@ -13,8 +14,10 @@ class SimpleYawObstacleAvoider(Node):
         super().__init__('simple_yaw_obstacle_avoider')
 
         self.cmd_pub = self.create_publisher(TwistStamped, '/cmd_vel', 10)
-        self.scan_sub = self.create_publisher(LaserScan, '/scan', self.scan_callback)
-        self.odom_sub = self.create_publisher(Odometry, '/odom', self.scan_callback)
+        self.scan_sub = self.create_subscription(
+            LaserScan, '/scan', self.scan_callback, qos_profile_sensor_data
+        )
+        self.odom_sub = self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
 
         self.state = "MOVE"
 
@@ -28,7 +31,8 @@ class SimpleYawObstacleAvoider(Node):
         self.rotation_angle = math.pi / 6
 
     def odom_callback(self, msg: Odometry):
-        quat = [msg.x, msg.y, msg.z, msg.w]
+        orientation = msg.pose.pose.orientation
+        quat = [orientation.x, orientation.y, orientation.z, orientation.w]
         _, _, self.current_yaw = euler_from_quaternion(quat)
 
     def scan_callback(self, scan: LaserScan):
@@ -46,7 +50,7 @@ class SimpleYawObstacleAvoider(Node):
         if self.state == "TURN":
             angle_diff = self.normalize_angle(self.target_yaw - self.current_yaw)
 
-            if front_min > self.yaw_tolerance:
+            if abs(angle_diff) > self.yaw_tolerance:
                 ts.twist.linear.x = 0.0
                 ts.twist.angular.z = self.angular_speed * (1 if angle_diff > 0 else -1)
             else:

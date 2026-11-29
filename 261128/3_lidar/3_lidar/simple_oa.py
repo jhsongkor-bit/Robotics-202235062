@@ -3,6 +3,7 @@ from sensor_msgs.msg import LaserScan
 from geometry_msgs.msg import TwistStamped
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 
 
 class SimpleObstacleAvoider(Node):
@@ -10,7 +11,9 @@ class SimpleObstacleAvoider(Node):
         super().__init__('simple_obstacle_avoider')
 
         self.cmd_pub = self.create_publisher(TwistStamped, '/cmd_vel', 10)
-        self.scan_sub = self.create_publisher(LaserScan, '/scan', self.scan_callback)
+        self.scan_sub = self.create_subscription(
+            LaserScan, '/scan', self.scan_callback, qos_profile_sensor_data
+        )
 
         self.front_threshold = 0.25
         self.linear_speed = 0.2
