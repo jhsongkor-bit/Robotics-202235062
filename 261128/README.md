@@ -2,7 +2,8 @@
 
 ## 실습에 대한 설명
 
-- 3_lidar/3_lidar/simple_oa.py : LiDAR 센서로부터 들어온 거리 정보를 이용해 장애물을 회피하는 알고리즘을 수행해 얻은 이동 속도를 전달하는 processor 입니다.
+### 3_lidar/3_lidar/simple_oa.py
+LiDAR 센서로부터 들어온 거리 정보를 이용해 장애물을 회피하는 알고리즘을 수행해 얻은 이동 속도를 전달하는 processor 입니다.
 
 /scan 토픽을 통해 LiDAR 거리 데이터를 수신하고, /cmd_vel 토픽을 통해 TwistStamped를 보냅니다. TwistStamped는 시간과 좌표계가 담긴 header와 선속도, 각속도가 담긴 twist로 구성되어 있습니다. 로봇은 장애물이 없다면 전방으로 x축을 선속도로 계속 이동하게 됩니다.
 
@@ -10,7 +11,9 @@
 
 <br>
 
-- 3_lidar/3_lidar/simple_yaw_oa.py : 기존의 simple_oa.py에서 Odometry를 이용한 회전 각도 제어 기능을 추가한 processor 입니다.
+### 3_lidar/3_lidar/simple_yaw_oa.py
+
+기존의 simple_oa.py에서 Odometry를 이용한 회전 각도 제어 기능을 추가한 processor 입니다.
 
 /odom 토픽을 추가하여 로봇의 현재 위치와 자세 정보가 담긴 Odometry를 받습니다. Odometry로부터 수신한 Quaternion 형태의 자세 정보를 오일러 각(Euler Angles)으로 변환하고, Yaw 값을 추출하여 로봇의 회전 각도를 제어합니다.
 
@@ -21,7 +24,9 @@ TURN : 현재 각도와 목표 각도의 차이를 계산합니다. 목표 각�
 
 <br>
 
-- 3_lidar/3_lidar/simple_back_oa.py : 기존 simple_yaw_oa.py의 장애물  후진 기능을 추가한 processor 입니다. 기존에는 장애물을 발견하면 무조건 좌우 중 더 넓은 방향으로 회전했지만 이 코드는 좌우 공간이 모두 좁으면 후진합니다.
+### 3_lidar/3_lidar/simple_back_oa.py
+
+기존 simple_yaw_oa.py의 장애물  후진 기능을 추가한 processor 입니다. 기존에는 장애물을 발견하면 무조건 좌우 중 더 넓은 방향으로 회전했지만 이 코드는 좌우 공간이 모두 좁으면 후진합니다.
 
 회피 알고리즘은 기존의 MOVE, TURN 상태에 BACKUP 상태를 추가합니다. 초기 상태는 MOVE 입니다.
 
