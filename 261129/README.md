@@ -2,7 +2,7 @@
 
 ## 실습에 대한 설명
 
-- 4_transform/4_transform/tf_dynamic.py
+### 4_transform/4_transform/tf_dynamic.py
 
 odometry를 기준으로 자식 좌표계의 위치를 동적으로 변화시키고 좌표계 변환 정보를 전달하는 broadcaster 입니다.
 
@@ -14,7 +14,8 @@ TransformBroadcaster를 이용하여 /tf 토픽을 통해서 TransformStamped �
 
 <br>
 
-- 4_transform/4_transform/tf_static.py
+### 4_transform/4_transform/tf_static.py
+ 
 odometry를 기준으로 자식 좌표계의 위치와 방향을 고정하고 좌표계 변환 정보를 전달하는 broadcaster 입니다.
 
 위 tf_dynamic.py과의 차이점은 로봇의 base_link를 부모 좌표계로 설정하고 로봇에 딸린 센서들을 자식 좌표계로 설정하여 처음부터 서로 위치관계가 고정되는 점을 이용한 것입니다.
@@ -25,7 +26,8 @@ odometry를 기준으로 자식 좌표계의 위치와 방향을 고정하고 �
 
 <br>
 
-- 4_transform/4_transform/tf_listener.py
+### 4_transform/4_transform/tf_listener.py
+
 Dynamic TF와 Static TF를 통해 발행된 좌표계 변환 정보를 수신하고 특정 좌표계에 속한 점의 위치를 다른 좌표계 기준으로 변환하는 listener 입니다.
 
 TransformListener를 이용하여 /tf와 /tf_static 토픽으로부터 좌표계 변환 정보를 수신하고 Buffer에 저장합니다. Timer를 이용하여 0.5초마다 좌표 변환을 수행합니다.
@@ -36,7 +38,7 @@ Buffer에 저장된 좌표계 변환 정보를 이용하여 동일한 점의 위
 
 <br>
 
-- 4_transform/4_transform/tf_listener_copy.py
+### 4_transform/4_transform/tf_listener_copy.py
 기존 tf_listener에 LiDAR로부터 수신한 거리와 각도 정보를 이용하여 각 측정점의 x, y 좌표를 계산하여 좌표를 로그로 볼 수 있게하는 기능을 추가한 listener 입니다.
 
 LaserScan에 담긴 angle_min, angle_increment, ranges를 이용하여 각 측정점의 거리와 각도를 구합니다. 반복문을 통해 거리 데이터를 하나씩 가져오며 센서의 range_min과 range_max 사이에 있는 유효한 데이터만 사용합니다.
@@ -52,7 +54,7 @@ y = distance * sin(theta)
 
 <br>
 
-- 4_transform/4_transform/lidar_mapper.py
+### 4_transform/4_transform/lidar_mapper.py
 LiDAR 센서로부터 수신한 거리 데이터를 odom 좌표계 기준으로 변환하고 측정값을 누적하여 시각화하는 mapper 입니다.
 
 /scan 토픽을 통해 LaserScan 메시지를 수신하고, /lidar_points 토픽을 통해 MarkerArray 메시지를 보냅니다. TransformListener를 이용하여 좌표계 변환 정보를 수신하고 Buffer에 저장합니다.
