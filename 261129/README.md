@@ -20,11 +20,73 @@ TransformBroadcaster를 이용하여 /tf 토픽을 통해서 TransformStamped �
 
 이를 통해 로봇이 이동하더라도 로봇에 장착된 LiDAR와 IMU의 상대적인 위치와 방향은 일정하게 유지됩니다.
 
+<br>
+
+- 4_transform/4_transform/tf_listener.py : Dynamic TF와 Static TF를 통해 발행된 좌표계 변환 정보를 수신하고 특정 좌표계에 속한 점의 위치를 다른 좌표계 기준으로 변환하는 listener 입니다.
+
+TransformListener를 이용하여 /tf와 /tf_static 토픽으로부터 좌표계 변환 정보를 수신하고 Buffer에 저장합니다. Timer를 이용하여 0.5초마다 좌표 변환을 수행합니다.
+
+PointStamped를 이용하여 변환할 점의 기준 좌표계와 x, y, z 위치를 설정합니다. hello_base_link 좌표계의 원점인 (0, 0, 0)을 hello_laser, hello_base_link 또는 hello_odom 좌표계 기준으로 변환합니다.
+
+Buffer에 저장된 좌표계 변환 정보를 이용하여 동일한 점의 위치를 다른 좌표계 기준으로 표현하고, 변환된 x, y, z 좌표를 출력합니다.
+
+<br>
+
+- 4_transform/4_transform/tf_listener_copy.py :기존 tf_listener에 LiDAR로부터 수신한 거리와 각도 정보를 이용하여 각 측정점의 x, y 좌표를 계산하여 좌표를 로그로 볼 수 있게하는 기능을 추가한 listener 입니다.
+
+LaserScan에 담긴 angle_min, angle_increment, ranges를 이용하여 각 측정점의 거리와 각도를 구합니다. 반복문을 통해 거리 데이터를 하나씩 가져오며 센서의 range_min과 range_max 사이에 있는 유효한 데이터만 사용합니다.
+
+각 측정점의 거리와 각도를 이용하여 다음과 같이 x, y 좌표를 계산합니다.
+
+```
+x = distance * cos(theta)
+y = distance * sin(theta)
+```
+
+각 반복마다 인덱스 i를 1씩 증가시키고, theta = angle_min + i * angle_increment를 통해 바로 다음 측정점의 각도를 계산합니다. 이를 통해 LiDAR에서 측정한 거리 데이터를 좌표계상의 점으로 표현하고, 각 측정점의 인덱스, 기준 좌표계 및 x, y 좌표를 로그로 출력합니다.
+
+<br>
+
+- 4_transform/4_transform/lidar_mapper.py : LiDAR 센서로부터 수신한 거리 데이터를 odom 좌표계 기준으로 변환하고 측정값을 누적하여 시각화하는 mapper 입니다.
+
+/scan 토픽을 통해 LaserScan 메시지를 수신하고, /lidar_points 토픽을 통해 MarkerArray 메시지를 보냅니다. TransformListener를 이용하여 좌표계 변환 정보를 수신하고 Buffer에 저장합니다.
+
+tf_listener_copy.py와 마찬가지로 LiDAR의 거리와 측정 각도에 cos과 sin 함수를 적용하여 각 측정점의 x, y 좌표를 계산합니다. 이후 lookup_transform()을 이용하여 LiDAR 측정 시각에 해당하는 좌표계 변환 정보를 가져오고, do_transform_point()를 통해 LiDAR 기준의 측정점을 odom 좌표계 기준으로 변환합니다.
+
+변환된 좌표는 deque에 저장하며 최대 2000개의 측정점을 유지합니다. 저장된 측정점 Marker를 MarkerArray에 담아 publish합니다.
+
+<br>
+
 ### 실행 방식
 
+```bash
+colcon build
+```
+
+각 터미널에서 `source install/setup.bash`를 실행한 뒤, 아래 명령을 하나씩 실행합니다. 
+
+```bash
+ros2 run 4_transform tf_static
+ros2 run 4_transform tf_dynamic
+ros2 run 4_transform tf_listener
+ros2 run 4_transform tf_listener_copy
+ros2 run 4_transform lidar_mapper
+```
+
+lidar_mapper.py의 Rviz 실행 방법
+
+1. 새 터미널에서 Rviz2 실행 
+2. Global Options → Fixed Frame에 odom 입력
+3. Add → MarkerArray를 추가하고 토픽을 /lidar_points로 선택
+4. 원본 스캔도 같이 보려면 LaserScan을 추가하고 토픽을 /scan, Reliability를 Best Effort로 설정
 
 ### 실행 결과
 
+- tf_listener_copy.py
+좌표 로그에 0.5초마다 hello_base_link의 원점을 hello_laser 기준으로 변환해 ```TF point: x=..., y=..., z=...```를 출력합니다
+
+- lidar_mapper
+RViz2에서 /lidar_points 토픽을 시각화하면 로봇이 이동하면서 측정한 주변 장애물의 위치가 odom 좌표계에 누적되는 것을 확인할 수 있습니다.
 
 ## 기본 개념 정리
 
@@ -80,3 +142,10 @@ $$
 
 - TF Broadcaster : 좌표계 사이의 위치 및 회전 관계를 발행
 - TF Listener : Broadcaster가 발행한 좌표계 변환 정보를 수신
+
+<br>
+
+**Measurement only estimation** : 센서에서 얻은 측정값만을 이용하여 로봇의 위치나 상태를 추정하는 방식
+**Bayesian Estimation** : 이전 상태와 이동 모델을 이용한 예측과 센서에서 얻은 측정을 결합하여 현재 상태를 추정하는 방법
+**Kalman Filter** : 예측값과 측정값의 불확실성을 고려하여 최적의 상태를 추정하는 베이즈 추정 기법
+**Monte Carlo Estimation** : 랜덤 샘플을 많이 뽑아서 그 확률을 근사
