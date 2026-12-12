@@ -1,0 +1,2 @@
+source /home/edu22/robot_navigation/firmware/esp32/build/bootloader/gdbinit/symbols
+source /home/edu22/robot_navigation/firmware/esp32/build/bootloader/gdbinit/connect
